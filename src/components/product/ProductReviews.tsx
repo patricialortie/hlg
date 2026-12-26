@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { submitReview } from '@/actions/reviews';
 import { useTranslations, useLocale } from 'next-intl';
 // import DOMPurify from 'isomorphic-dompurify'; // Removed to avoid Vercel 500 error
@@ -20,6 +21,7 @@ type ProductReviewsProps = {
   reviews: Review[];
   description?: string | null;
   isLoggedIn: boolean;
+  enableReviewForm?: boolean;
 };
 
 const Star = ({ filled = true }: { filled?: boolean }) => (
@@ -32,7 +34,7 @@ const Star = ({ filled = true }: { filled?: boolean }) => (
   </svg>
 );
 
-export default function ProductReviews({ productId, productTitle, reviews, description, isLoggedIn }: ProductReviewsProps) {
+export default function ProductReviews({ productId, productTitle, reviews, description, isLoggedIn, enableReviewForm = true }: ProductReviewsProps) {
   const [activeTab, setActiveTab] = useState<'desc' | 'reviews'>('desc');
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
@@ -119,6 +121,7 @@ export default function ProductReviews({ productId, productTitle, reviews, descr
             </div>
 
             {/* Formulaire d'avis */}
+            {enableReviewForm && (
             <div className="pt-2">
               <h4 className="text-sm font-bold text-gray-800 mb-1">
                 {t('be_first_to_review', { name: productTitle || 'ce produit' })}
@@ -128,7 +131,7 @@ export default function ProductReviews({ productId, productTitle, reviews, descr
               </p>
               
               {!isLoggedIn ? (
-                <p className="text-sm text-gray-600">{t('must_be_logged_in')} <a href="/login" className="text-orange-600 hover:underline">{t('login')}</a></p>
+                <p className="text-sm text-gray-600">{t('must_be_logged_in')} <Link href="/login" className="text-orange-600 hover:underline">{t('login')}</Link></p>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {msg.text && (
@@ -206,6 +209,7 @@ export default function ProductReviews({ productId, productTitle, reviews, descr
                 </form>
               )}
             </div>
+            )}
           </div>
         )}
       </div>

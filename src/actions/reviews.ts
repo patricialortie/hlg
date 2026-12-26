@@ -1,14 +1,20 @@
 'use server';
 
 import prisma from '@/lib/prisma';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { requireAuth, requireAdmin } from '@/lib/auth';
+import { getCachedSettings } from '@/lib/cache';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 // --- Client Actions ---
 
 export async function submitReview(productId: string, rating: number, comment: string) {
+  const settings = await getCachedSettings();
+  if (settings.ENABLE_REVIEW_FORM === 'false') {
+    return { error: "Das Bewertungsformular ist derzeit deaktiviert." };
+  }
+
   let user;
   try {
     user = await requireAuth();
@@ -66,7 +72,6 @@ export async function submitReview(productId: string, rating: number, comment: s
     });
 
     revalidatePath(`/produkt/[slug]`, 'page');
-    revalidatePath(`/produkt/[slug]`, 'page');
     revalidatePath(`/product/[slug]`, 'page');
     revalidatePath(`/account/reviews`);
 
@@ -79,6 +84,30 @@ export async function submitReview(productId: string, rating: number, comment: s
 
 // --- Admin Actions ---
 
+export async function toggleReviewFormEnabled(enabled: boolean) {
+  await requireAdmin();
+  const nextValue = Boolean(enabled);
+
+  try {
+    await prisma.setting.upsert({
+      where: { key: 'ENABLE_REVIEW_FORM' },
+      update: { value: nextValue ? 'true' : 'false' },
+      create: { key: 'ENABLE_REVIEW_FORM', value: nextValue ? 'true' : 'false' },
+    });
+
+    updateTag('settings');
+    revalidatePath('/', 'layout');
+    revalidatePath('/produkt/[slug]', 'page');
+    revalidatePath('/admin/reviews');
+    revalidatePath('/admin/settings/store-features');
+
+    return { success: true, enabled: nextValue };
+  } catch (error) {
+    console.error("Error toggling review form setting:", error);
+    return { error: "Fehler beim Speichern der Einstellung." };
+  }
+}
+
 export async function toggleReviewApproval(reviewId: string, isApproved: boolean) {
   await requireAdmin();
   if (!reviewId || !UUID_REGEX.test(reviewId)) return;
@@ -88,8 +117,8 @@ export async function toggleReviewApproval(reviewId: string, isApproved: boolean
     data: { isApproved: Boolean(isApproved) }
   });
 
+  updateTag('products');
   revalidatePath('/admin/reviews');
-  revalidatePath(`/produkt/[slug]`, 'page');
   revalidatePath(`/produkt/[slug]`, 'page');
   revalidatePath(`/product/[slug]`, 'page');
 }
@@ -109,8 +138,8 @@ export async function updateReview(reviewId: string, rating: number, comment: st
     }
   });
 
+  updateTag('products');
   revalidatePath('/admin/reviews');
-  revalidatePath(`/produkt/[slug]`, 'page');
   revalidatePath(`/produkt/[slug]`, 'page');
   revalidatePath(`/product/[slug]`, 'page');
 }
@@ -123,8 +152,8 @@ export async function deleteReview(reviewId: string) {
     where: { id: reviewId }
   });
 
+  updateTag('products');
   revalidatePath('/admin/reviews');
-  revalidatePath(`/produkt/[slug]`, 'page');
   revalidatePath(`/produkt/[slug]`, 'page');
   revalidatePath(`/product/[slug]`, 'page');
 }

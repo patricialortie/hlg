@@ -1026,6 +1026,7 @@
     "default_vat_rate": "Taux de TVA par défaut (%)",
     "default_vat_desc": "Taux appliqué si la TVA dynamique est désactivée ou si le pays du client est inconnu.",
     "enable_buy_now": "Activer le bouton \"Acheter maintenant\" sur les pages produits",
+    "enable_review_form": "Afficher le formulaire d'avis sur les pages produits",
     "receiving_email": "Email de réception (Contact & Newsletter)",
     "receiving_email_desc": "L'adresse email qui recevra les messages du formulaire de contact et les notifications d'inscription.",
     "newsletter_success_msg": "Message de succès (Newsletter)",
@@ -1289,7 +1290,13 @@
     "cancel": "Annuler",
     "edit": "Modifier",
     "delete": "Supprimer",
-    "no_reviews": "Aucun avis pour le moment."
+    "no_reviews": "Aucun avis pour le moment.",
+    "review_form_title": "Formulaire d'avis sur les pages produits",
+    "review_form_desc": "Permet d'activer ou désactiver l'affichage du formulaire pour laisser de nouveaux avis. Les avis déjà approuvés restent visibles.",
+    "review_form_enabled": "Activé",
+    "review_form_disabled": "Désactivé",
+    "review_form_updated_on": "Formulaire d'avis activé.",
+    "review_form_updated_off": "Formulaire d'avis désactivé."
   },
   "Notifications": {
     "new_support_message": "Nouveau message du support",

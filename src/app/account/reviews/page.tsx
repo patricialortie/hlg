@@ -19,7 +19,14 @@ export default async function AccountReviewsPage() {
 
   const reviews = await prisma.review.findMany({
     where: { userId: user.id },
-    include: { product: true },
+    select: {
+      id: true,
+      rating: true,
+      comment: true,
+      isApproved: true,
+      createdAt: true,
+      product: { select: { title: true, slug: true } }
+    },
     orderBy: { createdAt: 'desc' }
   });
 

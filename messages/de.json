@@ -1024,6 +1024,7 @@
     "default_vat_rate": "Standard-Mehrwertsteuersatz (%)",
     "default_vat_desc": "Der Satz wird angewendet, wenn die dynamische Mehrwertsteuer deaktiviert ist oder das Kundenland unbekannt ist.",
     "enable_buy_now": "Aktivieren Sie auf den Produktseiten die Schaltfläche „Jetzt kaufen“ (Schnellkauf).",
+    "enable_review_form": "Bewertungsformular auf den Produktseiten anzeigen",
     "receiving_email": "Empfangen von E-Mails (Kontakt & Newsletter)",
     "receiving_email_desc": "Die E-Mail-Adresse, an die Kontaktformularnachrichten und Registrierungsbenachrichtigungen gesendet werden.",
     "newsletter_success_msg": "Erfolgsmeldung (Newsletter)",
@@ -1287,7 +1288,13 @@
     "cancel": "Stornieren",
     "edit": "Bearbeiten",
     "delete": "Löschen",
-    "no_reviews": "Noch keine Bewertungen."
+    "no_reviews": "Noch keine Bewertungen.",
+    "review_form_title": "Bewertungsformular auf Produktseiten",
+    "review_form_desc": "Steuert, ob Kunden neue Bewertungen auf Produktseiten abgeben können. Bereits genehmigte Bewertungen bleiben weiterhin sichtbar.",
+    "review_form_enabled": "Aktiviert",
+    "review_form_disabled": "Deaktiviert",
+    "review_form_updated_on": "Bewertungsformular wurde aktiviert.",
+    "review_form_updated_off": "Bewertungsformular wurde deaktiviert."
   },
   "Notifications": {
     "new_support_message": "Neue Nachricht vom Support",

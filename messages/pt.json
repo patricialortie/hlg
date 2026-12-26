@@ -1024,6 +1024,7 @@
     "default_vat_rate": "Tasa de IVA predeterminada (%)",
     "default_vat_desc": "Tasa aplicada si el IVA dinámico está desactivado o si el País del cliente es desconocido.",
     "enable_buy_now": "Habilitar el botón \"Comprar Agora\" (Compra rápida) en las Páginas de Produtos",
+    "enable_review_form": "Exibir o formulário de avaliações nas páginas de produtos",
     "receiving_email": "E-mail de recepción (Contacto y Newsletter)",
     "receiving_email_desc": "La Morada de E-mail que recibirá Mensagens del formulario de Contacto y notificaciones de registro.",
     "newsletter_success_msg": "Mensagem de éxito (Newsletter)",
@@ -1287,7 +1288,13 @@
     "cancel": "Cancelar",
     "edit": "Editar",
     "delete": "Eliminar",
-    "no_reviews": "Aún no hay Avaliações."
+    "no_reviews": "Aún no hay Avaliações.",
+    "review_form_title": "Formulário de avaliações nas páginas de produtos",
+    "review_form_desc": "Controla se os clientes podem enviar novas avaliações nas páginas de produtos. As avaliações já aprovadas continuam visíveis.",
+    "review_form_enabled": "Ativado",
+    "review_form_disabled": "Desativado",
+    "review_form_updated_on": "Formulário de avaliações ativado.",
+    "review_form_updated_off": "Formulário de avaliações desativado."
   },
   "Notifications": {
     "new_support_message": "Novidades Mensagem del soporte",
