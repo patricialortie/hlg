@@ -15,7 +15,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
   const limit = 20;
   const skip = (page - 1) * limit;
 
-  const [reviews, total, reviewFormSetting] = await Promise.all([
+  const [reviews, total, requireLoginSetting] = await Promise.all([
     prisma.review.findMany({
       skip,
       take: limit,
@@ -34,12 +34,12 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
     }),
     prisma.review.count(),
     prisma.setting.findUnique({
-      where: { key: 'ENABLE_REVIEW_FORM' },
+      where: { key: 'REQUIRE_LOGIN_FOR_REVIEWS' },
       select: { value: true }
     })
   ]);
 
-  const reviewFormEnabled = reviewFormSetting?.value !== 'false';
+  const requireLoginForReviews = requireLoginSetting?.value !== 'false';
   const totalPages = Math.ceil(total / limit);
 
   return (
@@ -48,7 +48,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
         <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
       </div>
 
-      <ReviewFormToggle initialEnabled={reviewFormEnabled} />
+      <ReviewFormToggle initialRequireLogin={requireLoginForReviews} />
 
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">
         <ReviewTable reviews={reviews} />

@@ -21,8 +21,27 @@ type ProductReviewsProps = {
   reviews: Review[];
   description?: string | null;
   isLoggedIn: boolean;
-  enableReviewForm?: boolean;
+  requireLoginForReviews?: boolean;
 };
+
+const REVIEWER_STORAGE_KEY = 'hh_reviewer_info';
+
+function loadSavedReviewer(): { reviewerName: string; reviewerEmail: string } {
+  if (typeof window === 'undefined') {
+    return { reviewerName: '', reviewerEmail: '' };
+  }
+  try {
+    const raw = window.localStorage.getItem(REVIEWER_STORAGE_KEY);
+    if (!raw) return { reviewerName: '', reviewerEmail: '' };
+    const parsed = JSON.parse(raw) as { reviewerName?: string; reviewerEmail?: string };
+    return {
+      reviewerName: typeof parsed.reviewerName === 'string' ? parsed.reviewerName : '',
+      reviewerEmail: typeof parsed.reviewerEmail === 'string' ? parsed.reviewerEmail : '',
+    };
+  } catch {
+    return { reviewerName: '', reviewerEmail: '' };
+  }
+}
 
 const Star = ({ filled = true }: { filled?: boolean }) => (
   <svg 
@@ -34,10 +53,23 @@ const Star = ({ filled = true }: { filled?: boolean }) => (
   </svg>
 );
 
-export default function ProductReviews({ productId, productTitle, reviews, description, isLoggedIn, enableReviewForm = true }: ProductReviewsProps) {
+export default function ProductReviews({
+  productId,
+  productTitle,
+  reviews,
+  description,
+  isLoggedIn,
+  requireLoginForReviews = true,
+}: ProductReviewsProps) {
   const [activeTab, setActiveTab] = useState<'desc' | 'reviews'>('desc');
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
+  const [reviewerName, setReviewerName] = useState(() => loadSavedReviewer().reviewerName);
+  const [reviewerEmail, setReviewerEmail] = useState(() => loadSavedReviewer().reviewerEmail);
+  const [saveInfo, setSaveInfo] = useState(() => {
+    const saved = loadSavedReviewer();
+    return Boolean(saved.reviewerName || saved.reviewerEmail);
+  });
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState({ type: '', text: '' });
   const t = useTranslations('Product');
@@ -48,14 +80,33 @@ export default function ProductReviews({ productId, productTitle, reviews, descr
     setLoading(true);
     setMsg({ type: '', text: '' });
 
-    const res = await submitReview(productId, rating, comment);
-    
+    const res = await submitReview(productId, rating, comment, {
+      reviewerName,
+      reviewerEmail,
+    });
+
     if (res.error) {
       setMsg({ type: 'error', text: res.error });
     } else {
       setMsg({ type: 'success', text: t('review_submitted') });
       setComment('');
       setRating(5);
+      if (typeof window !== 'undefined') {
+        try {
+          if (saveInfo) {
+            window.localStorage.setItem(
+              REVIEWER_STORAGE_KEY,
+              JSON.stringify({ reviewerName: reviewerName.trim(), reviewerEmail: reviewerEmail.trim() })
+            );
+          } else {
+            window.localStorage.removeItem(REVIEWER_STORAGE_KEY);
+            setReviewerName('');
+            setReviewerEmail('');
+          }
+        } catch {
+          // ignore storage errors
+        }
+      }
     }
     setLoading(false);
   };
@@ -121,7 +172,6 @@ export default function ProductReviews({ productId, productTitle, reviews, descr
             </div>
 
             {/* Formulaire d'avis */}
-            {enableReviewForm && (
             <div className="pt-2">
               <h4 className="text-sm font-bold text-gray-800 mb-1">
                 {t('be_first_to_review', { name: productTitle || 'ce produit' })}
@@ -129,8 +179,8 @@ export default function ProductReviews({ productId, productTitle, reviews, descr
               <p className="text-xs text-gray-500 mb-6">
                 {t('email_not_published')}
               </p>
-              
-              {!isLoggedIn ? (
+
+              {requireLoginForReviews && !isLoggedIn ? (
                 <p className="text-sm text-gray-600">{t('must_be_logged_in')} <Link href="/login" className="text-orange-600 hover:underline">{t('login')}</Link></p>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -172,23 +222,31 @@ export default function ProductReviews({ productId, productTitle, reviews, descr
 
                   {/* Nom et E-mail */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <input 
-                      type="text" 
-                      placeholder={t('name_placeholder')} 
+                    <input
+                      type="text"
+                      required={!isLoggedIn}
+                      value={reviewerName}
+                      onChange={e => setReviewerName(e.target.value)}
+                      placeholder={t('name_placeholder')}
                       className="w-full px-4 py-3 border border-gray-200 rounded-sm focus:ring-red-500 focus:border-red-500 outline-none text-sm text-gray-700 bg-white"
                     />
-                    <input 
-                      type="email" 
-                      placeholder={t('email_placeholder')} 
+                    <input
+                      type="email"
+                      required={!isLoggedIn}
+                      value={reviewerEmail}
+                      onChange={e => setReviewerEmail(e.target.value)}
+                      placeholder={t('email_placeholder')}
                       className="w-full px-4 py-3 border border-gray-200 rounded-sm focus:ring-red-500 focus:border-red-500 outline-none text-sm text-gray-700 bg-white"
                     />
                   </div>
 
                   {/* Checkbox */}
                   <div className="flex items-start gap-2 pt-1">
-                    <input 
-                      type="checkbox" 
-                      id="save-info" 
+                    <input
+                      type="checkbox"
+                      id="save-info"
+                      checked={saveInfo}
+                      onChange={e => setSaveInfo(e.target.checked)}
                       className="mt-1 w-3.5 h-3.5 text-red-600 border-gray-300 rounded-sm focus:ring-red-500"
                     />
                     <label htmlFor="save-info" className="text-[11px] text-gray-600 font-medium">
@@ -209,7 +267,6 @@ export default function ProductReviews({ productId, productTitle, reviews, descr
                 </form>
               )}
             </div>
-            )}
           </div>
         )}
       </div>

@@ -1024,7 +1024,7 @@
     "default_vat_rate": "Default VAT rate (%)",
     "default_vat_desc": "Rate applied if dynamic VAT is disabled or client country is unknown.",
     "enable_buy_now": "Enable the \"Buy Now\" button (Quick purchase) on product pages",
-    "enable_review_form": "Show the review submission form on product pages",
+    "require_login_for_reviews": "Require login to leave a review (disabled = direct form without login)",
     "receiving_email": "Receiving Email (Contact & Newsletter)",
     "receiving_email_desc": "The e-mail address that will receive contact form messages and registration notifications.",
     "newsletter_success_msg": "Success Message (Newsletter)",
@@ -1289,12 +1289,12 @@
     "edit": "Edit",
     "delete": "Delete",
     "no_reviews": "No reviews yet.",
-    "review_form_title": "Review submission form on product pages",
-    "review_form_desc": "Controls whether customers can submit new reviews on product pages. Previously approved reviews remain visible.",
-    "review_form_enabled": "Enabled",
-    "review_form_disabled": "Disabled",
-    "review_form_updated_on": "Review form enabled.",
-    "review_form_updated_off": "Review form disabled."
+    "review_form_title": "Require login to leave a review",
+    "review_form_desc": "When enabled, customers must log in to leave a review. When disabled, the review form is shown directly to all visitors without logging in.",
+    "review_form_enabled": "Login required",
+    "review_form_disabled": "Guest form active",
+    "review_form_updated_on": "Login is now required to leave a review.",
+    "review_form_updated_off": "Visitors can now leave reviews directly without logging in."
   },
   "Notifications": {
     "new_support_message": "New message from support",

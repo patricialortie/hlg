@@ -52,7 +52,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const t = await getTranslations('Product');
   const settingsMap = await getCachedSettings();
   const enableBuyNow = settingsMap.ENABLE_BUY_NOW_BUTTON === 'true';
-  const enableReviewForm = settingsMap.ENABLE_REVIEW_FORM !== 'false';
+  const requireLoginForReviews = settingsMap.REQUIRE_LOGIN_FOR_REVIEWS !== 'false';
   const shippingInfo = [
     settingsMap.SHIPPING_INFO_1 || '2-3 Werktage Lieferzeit (deutschlandweit)',
     settingsMap.SHIPPING_INFO_2 || 'Lieferung bis zum gewünschten Verwendungsort',
@@ -270,7 +270,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             reviews={(product as any).reviews || []}
             description={product.description}
             isLoggedIn={isLoggedIn}
-            enableReviewForm={enableReviewForm}
+            requireLoginForReviews={requireLoginForReviews}
           />
 
           {/* Related Products Section */}
